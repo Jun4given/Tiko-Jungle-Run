@@ -1,0 +1,10 @@
+// node build-art.js  ->  ../art/sprites.js   (needs Playwright)
+const fs=require('fs'),{chromium}=require('playwright'),A=require('./art.js'),lab=require('./lab.js'),defs=Object.fromEntries(A.defs.map(d=>[d.match(/id="([^"]+)"/)[1],d]));
+const jobs=Object.entries(lab.D).map(([n,[svg,x,y,w,h]])=>[n,svg,x,y,w,h,/^(dirt|board)/.test(n)?1.5:2]);
+for(const t of ['jungle','dusk','cave','night']){const b=lab.BG[t];jobs.push(['far_'+t,b.far(),0,0,1600,760,.8],['mid_'+t,b.mid(),0,0,1600,760,1.1])}
+const wrap=([n,svg,x,y,w,h,q])=>{const ids=[...new Set([...svg.matchAll(/url\(#([^)]+)\)/g)].map(m=>m[1]))];return[n,Math.round(w*q),Math.round(h*q),`<svg xmlns="http://www.w3.org/2000/svg" width="${w*q}" height="${h*q}" viewBox="${x} ${y} ${w} ${h}"><defs>${ids.map(i=>defs[i]||'').join('')}</defs>${svg}</svg>`,/^(far|mid)/.test(n)?.8:.88]};
+(async()=>{const b=await chromium.launch(),all=jobs.map(wrap),n=3,parts=[...Array(n)].map((_,i)=>all.filter((_,k)=>k%n==i));
+const outs=await Promise.all(parts.map(async js=>{const p=await b.newPage();return p.evaluate(async js=>{const r={};for(const[n,w,h,svg,q]of js){const i=new Image;i.src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));try{await i.decode()}catch(e){r[n]='ERR';continue}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);r[n]=c.toDataURL('image/webp',q)}return r},js)}));await b.close();
+const o=Object.assign({},...outs),bad=Object.keys(o).filter(k=>o[k]=='ERR');if(bad.length)console.log('BAD',bad);
+const R=v=>+v.toFixed(1);fs.writeFileSync('../art/sprites.js','// built by source/build-art.js: name:[left,top,width,height,picture]\nwindow.SPR={\n'+jobs.map(([n,,x,y,w,h])=>`${n}:[${[x,y,w,h].map(R)},"${o[n]}"]`).join(',\n')+'\n};\nwindow.BONES='+JSON.stringify(lab.parts)+';\nwindow.SKY='+JSON.stringify(Object.fromEntries(Object.entries(lab.BG).map(([k,v])=>[k,v.sky])))+';\n');
+console.log(jobs.length,'sprites',(fs.statSync('../art/sprites.js').size/1e6).toFixed(2)+' MB')})();

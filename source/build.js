@@ -1,4 +1,4 @@
-// cd source && node build.js  ->  ../index.html   (sprites are drawn in art.js / cast.js / world.js, the game is in game.html)
+// cd source && node build.js  ->  ../run/jungle-run.html   (sprites are drawn in art.js / cast.js / world.js, the game is in game.html)
 const fs=require('fs'),{chromium}=require('playwright');const A=require('./art.js'),C=require('./cast.js'),w=require('./world.js');const {G,S,P,L,E,lg,defs}=A;
 const Q=2.25,SP={},add=(n,svg,x,y,W,H,s=1,q=Q)=>SP[n]=[svg,x,y,W,H,s,q];
 for(const f in A.FITS){for(const k in A.POSES)add('h_'+f+'_'+k,A.hero(A.POSES[k],f),-160,-374,352,396,.35);for(const k of['idle0','cheer0','cheer1'])add('H_'+f+'_'+k,A.hero(A.POSES[k],f),-160,-374,352,396,.66,2)}
@@ -28,4 +28,4 @@ for(const [n,a,b] of [['jungle','#8fe6f0','#3fbf7c'],['dusk','#ffb07a','#b8486c'
  const b=await chromium.launch(),p=await b.newPage();const out=await p.evaluate(async jobs=>{const r={};for(const[n,w,h,svg,q]of jobs){const i=new Image;i.src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));await i.decode();if(n=='logo')await new Promise(r=>setTimeout(r,400));const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(i,0,0,w,h);if(n=='logo'){await new Promise(r=>setTimeout(r,300));g.clearRect(0,0,w,h);g.drawImage(i,0,0,w,h)}r[n]=c.toDataURL('image/webp',q)}return r},jobs);await b.close();
  const R=v=>+v.toFixed(2);const js='{\n'+Object.entries(SP).map(([n,[,x,y,W,H,s]])=>`${JSON.stringify(n)}:[${[x*s,y*s,W*s,H*s].map(R)},"${out[n]}"]`).join(',\n')+'\n}';
  const fits=JSON.stringify(Object.fromEntries(Object.entries(A.FITS).map(([k,v])=>[k,v.name])));const sky=JSON.stringify(Object.fromEntries(Object.entries(w.BG).map(([k,v])=>[k,v.sky])));
- const html=fs.readFileSync('game.html','utf8').replace('/*FONT*/',()=>font).replace('/*SKY*/{}',()=>sky).replace('/*FITS*/{}',()=>fits).replace('/*SPRITES*/{}',()=>js);fs.writeFileSync('../index.html',html);console.log(jobs.length,'sprites',(html.length/1e6).toFixed(2)+' MB')})();
+ const html=fs.readFileSync('game.html','utf8').replace('/*FONT*/',()=>font).replace('/*SKY*/{}',()=>sky).replace('/*FITS*/{}',()=>fits).replace('/*SPRITES*/{}',()=>js);fs.writeFileSync('../run/jungle-run.html',html);console.log(jobs.length,'sprites',(html.length/1e6).toFixed(2)+' MB')})();

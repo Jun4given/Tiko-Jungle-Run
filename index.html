@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Tiko World</title>
-<meta name="claude:search" content="Tiko World, a touch game for a young child made of six mini games on one jungle map: The floor is lava, Bridge builder, Dino dig, Robot road, Gear garage and Jungle run. He taps and drags planks, a digger, arrow cards and gears; a voice explains everything and nobody can lose. A hidden parents' page opens with a long press and shows play time, a stats dashboard of which game he plays most.">
+<meta name="claude:search" content="Tiko World, a touch game for a young child made of nine mini games on one jungle map: The floor is lava, Race cars, Number games, Letter games, Jungle run, Bridge builder, Dino dig, Robot road and Gear garage. He steers a race car with a finger, counts, traces and finds letters, and drags planks, a digger, arrow cards and gears; a voice explains everything and nobody can lose. A hidden parents' page opens with a long press and shows play time, a stats dashboard of which game he plays most.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="description" content="Six touch games on one jungle map: The floor is lava, Bridge builder, Dino dig, Robot road, Gear garage and Jungle run.">
+<meta name="description" content="Nine touch games on one jungle map: The floor is lava, Race cars, Number games, Letter games, Jungle run, Bridge builder, Dino dig, Robot road and Gear garage.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tiko">
@@ -48,7 +48,7 @@ label{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:600}i
 #where{color:var(--soft);margin:8px 0 0;max-width:62ch}
 @media(max-width:640px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}#learn{grid-template-columns:minmax(0,1fr)}.seg{width:100%}.seg button{flex:1;padding:0 4px;font-size:15px}}
 </style></head><body>
-<canvas id="c" role="img" aria-label="Tiko World, a game map with six mini games"></canvas>
+<canvas id="c" role="img" aria-label="Tiko World, a game map with nine mini games"></canvas>
 <canvas id="r" role="img" aria-label="Jungle run, a run-and-jump game" hidden></canvas>
 <main id="stats" hidden>
  <header><div class="in"><nav><button id="back" type="button">Back to the game</button><claude-comment></claude-comment><claude-share></claude-share></nav>
@@ -63,10 +63,15 @@ label{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:600}i
    <label><input type="checkbox" id="count">Count plays on this device</label><small>Turn this off before you try the games yourself, or remove a play from the list above.</small><p id="where"></p></section>
  </div></main>
 <script src="art/sprites.js"></script>
+<script src="art/more.js"></script>
 <script src="js/core.js"></script>
 <script src="js/track.js"></script>
 <script src="js/hub.js"></script>
 <script src="js/lava.js"></script>
+<script src="js/race.js"></script>
+<script src="js/hop.js"></script>
+<script src="js/math.js"></script>
+<script src="js/abc.js"></script>
 <script src="js/bridge.js"></script>
 <script src="js/dig.js"></script>
 <script src="js/robot.js"></script>
@@ -74,9 +79,9 @@ label{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:600}i
 <script src="js/stats.js"></script>
 <script>
 {
- for(const k of 'hello back n_bridge n_dig n_robot n_gears n_lava n_run yes0 yes1 yes2 yes3 yes4 round oops0 oops1 b_start b_size b_post b_needpost b_short b_long b_ramp b_go b_egg d_start d_found0 d_found1 d_found2 d_all d_tail d_legs d_ribs d_arms d_skull d_rex d_tri d_long r_start r_right r_left r_up r_down r_go r_bonk r_more r_win g_start g_size g_small g_big g_gate g_lift g_robot l_walk l_in c5 c4 c3 c2 c1 l_now l_quick l_safe l_hot l_hop l_far l_sink l_win'.split(' '))raw[k]=fetch('voice/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+ for(const k of 'hello back n_bridge n_dig n_robot n_gears n_lava n_run n_race n_math n_abc yes0 yes1 yes2 yes3 yes4 round oops0 oops1 b_start b_size b_post b_needpost b_short b_long b_ramp b_go b_egg d_start d_found0 d_found1 d_found2 d_all d_tail d_legs d_ribs d_arms d_skull d_rex d_tri d_long r_start r_right r_left r_up r_down r_go r_bonk r_more r_win g_start g_size g_small g_big g_gate g_lift g_robot l_walk l_in c5 c4 c3 c2 c1 l_now l_quick l_safe l_hot l_hop l_far l_sink l_win'.split(' '))raw[k]=fetch('voice/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
  const hot=window.claude?.hot;hot?.snapshot?.(()=>({game:cur,stats:!$('stats').hidden}));
- const boot=d=>{enter(d&&d.game&&(d.game in GAMES)?d.game:'hub');if(d&&d.stats)openStats();cloud.start();requestAnimationFrame(frame)};
+ const boot=d=>{enter(d&&d.game&&(d.game in GAMES)?d.game:'hub');if(d&&d.stats)openStats();cloud.start();requestAnimationFrame(frame);setTimeout(async()=>{for(const n of PACKS)await pack(n)},3000)};
  hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>

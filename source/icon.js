@@ -1,0 +1,5 @@
+const A=require('./art.js'),{chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:512,height:512}});
+const leaf=(x,y,r,k,c)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><path d="M0 0 C-60 -50 -60 -150 0 -220 C60 -150 60 -50 0 0Z" fill="${c}" stroke="#2a1420" stroke-width="9"/><path d="M0 -10V-180" stroke="#0f6a34" stroke-width="8" stroke-linecap="round"/></g>`;
+const head=A.heroHead('happy');
+await p.setContent(`<body style="margin:0"><svg width="512" height="512" viewBox="0 0 512 512"><defs>${A.defs.join('')}<radialGradient id="bgi" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#b8f3e4"/><stop offset="1" stop-color="#2fa58f"/></radialGradient></defs><rect width="512" height="512" fill="url(#bgi)"/>${leaf(70,540,-28,1.5,'#2f9e4a')}${leaf(440,540,28,1.5,'#2f9e4a')}${leaf(160,560,-8,1.1,'#5cc84a')}${leaf(350,560,8,1.1,'#5cc84a')}<g transform="translate(250 414) scale(1.72)">${head}</g></svg>`);
+await p.screenshot({path:'../icon-512.png'});await b.close()})();
